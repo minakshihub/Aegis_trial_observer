@@ -83,7 +83,7 @@ To let evaluators test the lock-free ring buffer and anomaly detection immediate
 | :--- | :--- | :--- |
 | `lib/libaegis_linux.a` | Linux (`x86_64`) | 72-hour time-locked static library |
 | `lib/libaegis_mac.a` | macOS (Apple Silicon / `arm64`) | 72-hour time-locked static library |
-| `include/` | All | C++17 integration headers |
+| `include/` | aegis.hpp | C++17 integration headers |
 | `main.cpp` | All | Multi-agent anomaly & DDoS stress harness |
 
 ### 1. Compile the Stress Harness
@@ -114,7 +114,8 @@ cat aegis_session_report.txt
 
 ## Shutdown Procedures & Crash Handling
 
-* **Graceful Interruption (`Ctrl+C`):** The Trial Harness uses C++ RAII (`Resource Acquisition Is Initialization`). Interrupting mid-run triggers the Aegis destructor, which halts RingBuffer ingestion, safely joins the `VfsWorker` and `PassiveObserver` background threads, and flushes all buffered telemetry to `aegis_session_report.txt` before exit.
+* **Graceful Exit (C++ RAII):** When `main()` completes, the `Aegis` destructor (`~Aegis()`) automatically halts `RingBuffer` ingestion, joins the `VfsWorker` and `PassiveObserver` background threads, and flushes all buffered telemetry to `aegis_session_report.txt` and `aegis_ledger.bin` before exit.
+
 * **Forceful Termination (`kill -9` / `SIGKILL`):** In the standalone production POSIX IPC architecture, the shared-memory segment persists outside the crashed host process so the external daemon drains remaining telemetry with zero loss.
 
 ---
