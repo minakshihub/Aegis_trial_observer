@@ -24,7 +24,7 @@ jobs:
           head -n 30 aegis_session_report.txt
 
   test-mac:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 3
     steps:
       - name: Checkout Trial Repo
