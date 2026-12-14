@@ -1,0 +1,43 @@
+name: Verify 72-Hour Trial Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout Trial Repo
+        uses: actions/checkout@v4
+
+      - name: Compile Stress Harness (Linux x86_64)
+        run: |
+          g++ -std=c++17 -O3 main.cpp -I./include lib/libaegis_linux.a -lpthread -lrt -o aegis_test
+
+      - name: Run Stress Test and Verify Forensic Report
+        run: |
+          ./aegis_test
+          ls -la
+          test -s aegis_session_report.txt
+          echo "=== aegis_session_report.txt (first 30 lines) ==="
+          head -n 30 aegis_session_report.txt
+
+  test-mac:
+    runs-on: macos-15
+    timeout-minutes: 3
+    steps:
+      - name: Checkout Trial Repo
+        uses: actions/checkout@v4
+
+      - name: Compile Stress Harness (macOS arm64)
+        run: |
+          clang++ -std=c++17 -O3 main.cpp -I./include lib/libaegis_mac.a -o aegis_test
+
+      - name: Run Stress Test and Verify Forensic Report
+        run: |
+          ./aegis_test
+          ls -la
+          test -s aegis_session_report.txt
+          echo "=== aegis_session_report.txt (first 30 lines) ==="
+          head -n 30 aegis_session_report.txt
