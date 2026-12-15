@@ -45,7 +45,7 @@ Aegis evaluates real-time telemetry across **65,536** concurrent agents without 
 To reduce evaluation friction, this repository ships a single-process **Trial Harness**. Note the distinction between this local benchmark and a production deployment:
 
 ### 1. True Production Deployment (POSIX Shared Memory IPC)
-In production, Aegis runs as a standalone, out-of-process background daemon. We intentionally avoid OS-level hooking (`eBPF`, `ptrace`, `LD_PRELOAD`) because kernel context switches violate our 1.4-nanosecond latency target.
+In production, Aegis runs as a standalone, out-of-process background daemon. We intentionally avoid OS-level hooking (`eBPF`, `ptrace`, `LD_PRELOAD`) because kernel context switches violate our 1.4-ms latency target.
 
 * **The Observer (Standalone Daemon):** Allocates the MPSC ring buffer in physical RAM via `shm_open` and `mmap`.
 * **The Producer (Host AI Agent):** Does not initialize the Aegis engine inside `main()`. It includes a lightweight producer header, attaches to the shared-memory mailbox, and pushes a 64-byte struct at each tool-call boundary:
@@ -59,7 +59,7 @@ int main() {
 
     // ... AI Agent runs normal logic ...
 
-    // 2. Explicit instrumentation: push a 64-byte struct into RAM in ~1.4ns
+    // 2. Explicit instrumentation: push a 64-byte struct into RAM in ~1.4ms
     producer.push_event(tool_call_data);
 
     return 0;
